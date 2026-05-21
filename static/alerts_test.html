@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HappyChild Alerts Test</title>
+</head>
+<body style="font-family: Arial, sans-serif; padding: 20px; background: #fafafa;">
+    <h2>Live Alerts SSE Test Bench</h2>
+    <p>This is a raw SSE output receiver for debugging. Connecting to: <code>/alerts/</code></p>
+    <div id="alerts" style="padding: 10px; border: 1px solid #ccc; background: #fff; min-height: 100px; max-height: 400px; overflow-y: auto;"></div>
+    <script>
+        // Connect to the SSE endpoint relatively so it works on any host
+        const evtSource = new EventSource("/alerts/");
+        evtSource.onmessage = function(event) {
+            const alertsDiv = document.getElementById("alerts");
+            const newAlert = document.createElement("p");
+            newAlert.style.borderBottom = "1px solid #eee";
+            newAlert.style.padding = "5px 0";
+            newAlert.textContent = event.data;
+            alertsDiv.appendChild(newAlert);
+            alertsDiv.scrollTop = alertsDiv.scrollHeight;
+        };
+        evtSource.onerror = function(err) {
+            console.error("SSE connection error:", err);
+        };
+    </script>
+</body>
+</html>

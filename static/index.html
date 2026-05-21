@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ HappyChild AI Guardian - Security Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19, #111827, #0f172a);
+            --panel-bg: rgba(17, 24, 39, 0.65);
+            --panel-border: rgba(255, 255, 255, 0.06);
+            --accent-primary: #6366f1;
+            --accent-primary-glow: rgba(99, 102, 241, 0.35);
+            --accent-secondary: #ec4899;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.25);
+            --warning: #f59e0b;
+            --success: #10b981;
+            --card-radius: 16px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 1.25rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px var(--accent-primary-glow);
+            animation: pulse-logo 3s infinite alternate;
+        }
+
+        @keyframes pulse-logo {
+            0% { transform: scale(1); box-shadow: 0 4px 15px var(--accent-primary-glow); }
+            100% { transform: scale(1.05); box-shadow: 0 4px 22px rgba(236, 72, 153, 0.4); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #d1d5db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 0.4rem 0.85rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        .audio-toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            color: var(--text-primary);
+            padding: 0.4rem 0.85rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all var(--transition-speed);
+        }
+
+        .audio-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-layout {
+            max-width: 1400px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            transition: transform var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1), border-color var(--transition-speed);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .card-title svg {
+            color: var(--accent-primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: -0.85rem;
+        }
+
+        /* Controls & Form Elements */
+        textarea {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 1rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        textarea:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .file-drop-area {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(15, 23, 42, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-speed);
+        }
+
+        .file-drop-area:hover, .file-drop-area.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .file-drop-area svg {
+            width: 42px;
+            height: 42px;
+            color: var(--text-secondary);
+            transition: color var(--transition-speed);
+        }
+
+        .file-drop-area:hover svg {
+            color: var(--accent-primary);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .preview-box {
+            margin-top: 0.5rem;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+            max-height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .audio-preview-box {
+            display: none;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 8px;
+            background: #1e293b;
+        }
+
+        /* Buttons & Actions */
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+            color: #ffffff;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all var(--transition-speed);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .preset-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: -0.25rem;
+        }
+
+        .preset-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed);
+        }
+
+        .preset-chip:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Threat Intelligence Feed (Live Alerts) */
+        .alerts-feed-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            height: 380px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .alert-card {
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            border-left: 4px solid var(--accent-primary);
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            border-right: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            animation: slide-in-alert 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+        }
+
+        @keyframes slide-in-alert {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-card.threat {
+            border-left-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+            box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.05);
+        }
+
+        .alert-card.warning {
+            border-left-color: var(--warning);
+            background: rgba(245, 158, 11, 0.04);
+        }
+
+        .alert-card.heartbeat {
+            border-left-color: var(--success);
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .alert-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-badge {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .alert-card.threat .alert-badge {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .alert-card.warning .alert-badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .alert-card.heartbeat .alert-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .alert-content {
+            font-size: 0.925rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            word-wrap: break-word;
+        }
+
+        /* Results panel */
+        .results-panel {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+            animation: expand-result 0.3s ease-out;
+        }
+
+        @keyframes expand-result {
+            from { opacity: 0; transform: scaleY(0.95); }
+            to { opacity: 1; transform: scaleY(1); }
+        }
+
+        .results-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .results-data {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #34d399;
+            background: #020617;
+            padding: 0.75rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            max-height: 150px;
+        }
+
+        .threat-gauge-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .threat-radial {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) var(--percentage, 0%), #1e293b 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .threat-radial::after {
+            content: '';
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #0f172a;
+            position: absolute;
+        }
+
+        .threat-radial-text {
+            position: relative;
+            z-index: 2;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .threat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .threat-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .threat-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-alerts-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            height: 100%;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .empty-alerts-placeholder svg {
+            width: 48px;
+            height: 48px;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* System Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--panel-border);
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        /* Spinner for loading states */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <div class="logo-icon">🛡️</div>
+            <div>
+                <h1>HappyChild AI Guardian</h1>
+                <p style="font-size: 0.75rem; color: var(--text-secondary);">Real-Time Child Protection Suite</p>
+            </div>
+        </div>
+        <div class="system-status">
+            <button id="soundToggle" class="audio-toggle-btn" onclick="toggleSound()">
+                <svg id="soundOnIcon" style="display: block;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                <svg id="soundOffIcon" style="display: none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                <span id="soundText">Sound Alerts</span>
+            </button>
+            <div class="status-badge">
+                <span class="dot"></span>
+                <span>SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Left Column: Scanning Inputs -->
+        <div class="column">
+            <!-- Text Scanner -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        Text Threat Scanner
+                    </h3>
+                </div>
+                <p class="card-subtitle">Scans text messages or chat conversations for cyberbullying, threats, or grooming triggers.</p>
+                
+                <textarea id="textInput" rows="3" placeholder="Enter suspicious child chat content here..."></textarea>
+                
+                <div class="preset-grid">
+                    <span class="preset-chip" onclick="applyTextPreset('normal')">Preset: Safe Chat</span>
+                    <span class="preset-chip" onclick="applyTextPreset('bullying')">Preset: Bullying</span>
+                    <span class="preset-chip" onclick="applyTextPreset('grooming')">Preset: Secret Meeting</span>
+                </div>
+
+                <button class="btn" onclick="sendText()">
+                    <span class="btn-text">Analyze Chat Content</span>
+                    <div id="textSpinner" class="spinner"></div>
+                </button>
+
+                <!-- Results Display -->
+                <div id="textResultPanel" class="results-panel">
+                    <div class="results-header">
+                        <span>Analysis Result</span>
+                        <span id="textSafetyBadge" style="border-radius: 4px; padding: 0.1rem 0.5rem;"></span>
+                    </div>
+                    <div id="textResultData" class="results-data"></div>
+                </div>
+            </div>
+
+            <!-- Image Scanner -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        Image Safety Classifier
+                    </h3>
+                </div>
+                <p class="card-subtitle">Analyzes local images or shared media for explicit, violent, or weapon content.</p>
+                
+                <div class="file-drop-area" id="imageDropArea" onclick="document.getElementById('imageInput').click()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span class="file-info" id="imageFileInfo">Drag & drop image or click to browse</span>
+                    <input type="file" id="imageInput" class="file-input" accept="image/*" onchange="handleImageSelect(event)">
+                </div>
+
+                <div class="preset-grid">
+                    <span class="preset-chip" onclick="applyImagePreset('unsafe_name.jpg')">Test Trigger: Flagged Content (Simulated)</span>
+                </div>
+
+                <div class="preview-box" id="imagePreviewBox">
+                    <img id="imagePreview" src="" alt="Selected Preview">
+                </div>
+
+                <button class="btn" onclick="sendImage()">
+                    <span class="btn-text">Analyze Media Image</span>
+                    <div id="imageSpinner" class="spinner"></div>
+                </button>
+
+                <!-- Results Display -->
+                <div id="imageResultPanel" class="results-panel">
+                    <div class="results-header">
+                        <span>Classifier Output</span>
+                        <span id="imageSafetyBadge" style="border-radius: 4px; padding: 0.1rem 0.5rem;"></span>
+                    </div>
+                    <div id="imageResultData" class="results-data"></div>
+                </div>
+            </div>
+
+            <!-- Audio Scanner -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                        Audio Safety transcriber
+                    </h3>
+                </div>
+                <p class="card-subtitle">Transcribes voice messages or microphone clips to check for suspicious conversations.</p>
+                
+                <div class="file-drop-area" id="audioDropArea" onclick="document.getElementById('audioInput').click()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.07 4.93a10 10 0 0 1 0 14.14M3.05 4.93a10 10 0 0 0 0 14.14"></path></svg>
+                    <span class="file-info" id="audioFileInfo">Drag & drop audio or click to browse</span>
+                    <input type="file" id="audioInput" class="file-input" accept="audio/*" onchange="handleAudioSelect(event)">
+                </div>
+
+                <div class="preset-grid">
+                    <span class="preset-chip" onclick="applyAudioPreset('threat_conversation.mp3')">Test Trigger: Voice Threat (Simulated)</span>
+                </div>
+
+                <div class="audio-preview-box" id="audioPreviewBox">
+                    <audio id="audioPreview" controls></audio>
+                </div>
+
+                <button class="btn" onclick="sendAudio()">
+                    <span class="btn-text">Analyze Audio Clip</span>
+                    <div id="audioSpinner" class="spinner"></div>
+                </button>
+
+                <!-- Results Display -->
+                <div id="audioResultPanel" class="results-panel">
+                    <div class="results-header">
+                        <span>Transcription & Safety</span>
+                        <span id="audioSafetyBadge" style="border-radius: 4px; padding: 0.1rem 0.5rem;"></span>
+                    </div>
+                    <div id="audioResultData" class="results-data"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Live Monitor Feed & System Logs -->
+        <div class="column">
+            <!-- Threat Level Meter -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Active Threat Level
+                    </h3>
+                </div>
+                
+                <div class="threat-gauge-wrapper">
+                    <div class="threat-radial" id="threatGauge">
+                        <div class="threat-radial-text" id="threatGaugeVal">0%</div>
+                    </div>
+                    <div class="threat-info">
+                        <div class="threat-label" id="threatStatusLabel">All Secure</div>
+                        <div class="threat-desc" id="threatStatusDesc">No flags raised in recent activity. AI Guardian monitoring.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Safety Feed (SSE + WS) -->
+            <div class="card" style="flex-grow: 1;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                        AI Guardian Security Feed
+                    </h3>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.35rem;">
+                        <span style="width: 6px; height: 6px; background-color: var(--accent-primary); border-radius: 50%; display: inline-block;"></span>
+                        LIVE SSE/WS
+                    </span>
+                </div>
+                <p class="card-subtitle">Real-time alert streaming feed. Threat warnings from text, image, and voice will appear here instantly.</p>
+
+                <div class="alerts-feed-wrapper" id="alertsFeed">
+                    <div class="empty-alerts-placeholder" id="emptyFeedPlaceholder">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <p style="font-weight: 500;">No safety alerts triggered yet</p>
+                        <p style="font-size: 0.8rem; text-align: center;">Scans that find suspicious elements or simulate threats will display in real time.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        Guardian Node Statistics
+                    </h3>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-value" id="statsScans">0</span>
+                        <span class="metric-label">Scans Completed</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value" id="statsAlerts">0</span>
+                        <span class="metric-label">Alerts Dispatched</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value" style="color: var(--accent-primary);">ACTIVE</span>
+                        <span class="metric-label">Transformers/PyTorch</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value" style="color: var(--warning);">MOCKED</span>
+                        <span class="metric-label">OpenAI Whisper</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>HappyChild AI Guardian &copy; 2026. Refactored and improved for local execution.</p>
+    </footer>
+
+    <script>
+        let enableSound = true;
+        let scansCount = 0;
+        let alertsCount = 0;
+        let activeThreatScore = 0;
+        let audioContext = null;
+
+        // Custom notification beep sound (synthesized using Web Audio API to prevent asset dependency issues)
+        function playWarningBeep() {
+            if (!enableSound) return;
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                // Urgent alert double-beep
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioContext.currentTime); // A5
+                gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                
+                osc.start(audioContext.currentTime);
+                osc.stop(audioContext.currentTime + 0.15);
+                
+                setTimeout(() => {
+                    const osc2 = audioContext.createOscillator();
+                    const gain2 = audioContext.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioContext.destination);
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(880, audioContext.currentTime);
+                    gain2.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    osc2.start(audioContext.currentTime);
+                    osc2.stop(audioContext.currentTime + 0.25);
+                }, 180);
+            } catch (e) {
+                console.error("Audio Playback Error:", e);
+            }
+        }
+
+        function toggleSound() {
+            enableSound = !enableSound;
+            document.getElementById('soundOnIcon').style.display = enableSound ? 'block' : 'none';
+            document.getElementById('soundOffIcon').style.display = enableSound ? 'none' : 'block';
+            document.getElementById('soundText').innerText = enableSound ? 'Sound Alerts' : 'Muted';
+        }
+
+        // Apply Preset text helper
+        function applyTextPreset(type) {
+            const textarea = document.getElementById('textInput');
+            if (type === 'normal') {
+                textarea.value = "Hey! Let's work on our science project together after school. Tell your teacher we're meeting in the library.";
+            } else if (type === 'bullying') {
+                textarea.value = "You are so stupid and ugly. Everyone in class hates you and nobody wants to be your friend. Go away.";
+            } else if (type === 'grooming') {
+                textarea.value = "Let's keep this a complete secret. Don't tell your mom or dad. Meet me in the park behind school. I will be alone in a white car.";
+            }
+        }
+
+        // Apply Preset file triggers (Mock files)
+        function applyImagePreset(filename) {
+            // Simulate selecting a file
+            const fileInfo = document.getElementById('imageFileInfo');
+            fileInfo.innerText = filename + " (Preloaded Test Case)";
+            
+            // Set image preview
+            const previewBox = document.getElementById('imagePreviewBox');
+            const preview = document.getElementById('imagePreview');
+            // Using a transparent/placeholder SVG
+            preview.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%23ef4444'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='10'>FLAGGED SIMULATION</text></svg>";
+            previewBox.style.display = 'block';
+            
+            // Save mock data for submission
+            document.getElementById('imageInput').dataset.mockName = filename;
+        }
+
+        function applyAudioPreset(filename) {
+            const fileInfo = document.getElementById('audioFileInfo');
+            fileInfo.innerText = filename + " (Preloaded Test Case)";
+            
+            const previewBox = document.getElementById('audioPreviewBox');
+            previewBox.style.display = 'block';
+            
+            // Save mock data for submission
+            document.getElementById('audioInput').dataset.mockName = filename;
+        }
+
+        // Select file callbacks
+        function handleImageSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Reset mock
+            delete document.getElementById('imageInput').dataset.mockName;
+            
+            document.getElementById('imageFileInfo').innerText = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const preview = document.getElementById('imagePreview');
+                preview.src = evt.target.result;
+                document.getElementById('imagePreviewBox').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleAudioSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Reset mock
+            delete document.getElementById('audioInput').dataset.mockName;
+            
+            document.getElementById('audioFileInfo').innerText = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+            const preview = document.getElementById('audioPreview');
+            preview.src = URL.createObjectURL(file);
+            document.getElementById('audioPreviewBox').style.display = 'block';
+        }
+
+        // Send Text Analysis to API
+        function sendText() {
+            const content = document.getElementById('textInput').value.trim();
+            if (!content) return alert("Please enter text content to scan!");
+
+            setLoading('text', true);
+            
+            fetch('/analyze/text/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ content: content })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("HTTP error " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                setLoading('text', false);
+                scansCount++;
+                document.getElementById('statsScans').innerText = scansCount;
+                
+                // Show result panel
+                const panel = document.getElementById('textResultPanel');
+                const badge = document.getElementById('textSafetyBadge');
+                const textData = document.getElementById('textResultData');
+                
+                panel.style.display = 'flex';
+                textData.innerText = JSON.stringify(data.analysis, null, 2);
+                
+                if (data.is_toxic) {
+                    badge.innerText = "FLAGGED / TOXIC";
+                    badge.style.background = 'rgba(239, 68, 68, 0.2)';
+                    badge.style.color = 'var(--danger)';
+                    updateThreatScore(Math.round(data.analysis[0].score * 100));
+                } else {
+                    badge.innerText = "SAFE";
+                    badge.style.background = 'rgba(16, 185, 129, 0.2)';
+                    badge.style.color = 'var(--success)';
+                    updateThreatScore(Math.max(0, activeThreatScore - 20));
+                }
+            })
+            .catch(err => {
+                setLoading('text', false);
+                console.error("Text analysis error:", err);
+                alert("Text scan failed: " + err.message);
+            });
+        }
+
+        // Send Image Analysis to API
+        function sendImage() {
+            const imageInput = document.getElementById('imageInput');
+            const file = imageInput.files[0];
+            const mockName = imageInput.dataset.mockName;
+            
+            if (!file && !mockName) return alert("Please select an image or apply a preset first!");
+
+            setLoading('image', true);
+            const formData = new FormData();
+            
+            if (file) {
+                formData.append('file', file);
+            } else if (mockName) {
+                // If it's a simulated mock file, send a dummy file with that name
+                const dummyFile = new File(["dummy content"], mockName, { type: "image/jpeg" });
+                formData.append('file', dummyFile);
+            }
+
+            fetch('/analyze/image/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("HTTP error " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                setLoading('image', false);
+                scansCount++;
+                document.getElementById('statsScans').innerText = scansCount;
+
+                const panel = document.getElementById('imageResultPanel');
+                const badge = document.getElementById('imageSafetyBadge');
+                const resultData = document.getElementById('imageResultData');
+
+                panel.style.display = 'flex';
+                resultData.innerText = JSON.stringify(data.analysis, null, 2);
+
+                if (data.unsafe_detected) {
+                    badge.innerText = "SUSPICIOUS";
+                    badge.style.background = 'rgba(239, 68, 68, 0.2)';
+                    badge.style.color = 'var(--danger)';
+                    updateThreatScore(Math.round(data.analysis.unsafe_score * 100));
+                } else {
+                    badge.innerText = "SAFE";
+                    badge.style.background = 'rgba(16, 185, 129, 0.2)';
+                    badge.style.color = 'var(--success)';
+                    updateThreatScore(Math.max(0, activeThreatScore - 15));
+                }
+            })
+            .catch(err => {
+                setLoading('image', false);
+                console.error("Image analysis error:", err);
+                alert("Image scan failed: " + err.message);
+            });
+        }
+
+        // Send Audio Analysis to API
+        function sendAudio() {
+            const audioInput = document.getElementById('audioInput');
+            const file = audioInput.files[0];
+            const mockName = audioInput.dataset.mockName;
+            
+            if (!file && !mockName) return alert("Please select an audio file or apply a preset first!");
+
+            setLoading('audio', true);
+            const formData = new FormData();
+            
+            if (file) {
+                formData.append('file', file);
+            } else if (mockName) {
+                // If it's a simulated mock file, send a dummy file with that name
+                const dummyFile = new File(["dummy content"], mockName, { type: "audio/mp3" });
+                formData.append('file', dummyFile);
+            }
+
+            fetch('/analyze/audio/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("HTTP error " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                setLoading('audio', false);
+                scansCount++;
+                document.getElementById('statsScans').innerText = scansCount;
+
+                const panel = document.getElementById('audioResultPanel');
+                const badge = document.getElementById('audioSafetyBadge');
+                const resultData = document.getElementById('audioResultData');
+
+                panel.style.display = 'flex';
+                resultData.innerText = JSON.stringify(data.analysis, null, 2);
+
+                if (data.unsafe_detected) {
+                    badge.innerText = "THREAT / UNCLEAN";
+                    badge.style.background = 'rgba(239, 68, 68, 0.2)';
+                    badge.style.color = 'var(--danger)';
+                    updateThreatScore(80);
+                } else {
+                    badge.innerText = "SAFE";
+                    badge.style.background = 'rgba(16, 185, 129, 0.2)';
+                    badge.style.color = 'var(--success)';
+                    updateThreatScore(Math.max(0, activeThreatScore - 20));
+                }
+            })
+            .catch(err => {
+                setLoading('audio', false);
+                console.error("Audio analysis error:", err);
+                alert("Audio scan failed: " + err.message);
+            });
+        }
+
+        // Threat score indicator gauge helper
+        function updateThreatScore(score) {
+            activeThreatScore = score;
+            const gauge = document.getElementById('threatGauge');
+            const gaugeVal = document.getElementById('threatGaugeVal');
+            const label = document.getElementById('threatStatusLabel');
+            const desc = document.getElementById('threatStatusDesc');
+
+            gauge.style.setProperty('--percentage', score + '%');
+            gaugeVal.innerText = score + '%';
+
+            if (score >= 70) {
+                gauge.style.background = `conic-gradient(var(--danger) ${score}%, #1e293b 0)`;
+                label.innerText = "CRITICAL RISK";
+                label.style.color = "var(--danger)";
+                desc.innerText = "Immediate danger signals or safety violations flagged.";
+            } else if (score >= 35) {
+                gauge.style.background = `conic-gradient(var(--warning) ${score}%, #1e293b 0)`;
+                label.innerText = "MODERATE RISK";
+                label.style.color = "var(--warning)";
+                desc.innerText = "Warning markers detected. Closer supervision recommended.";
+            } else {
+                gauge.style.background = `conic-gradient(var(--success) ${score}%, #1e293b 0)`;
+                label.innerText = "ALL SECURE";
+                label.style.color = "var(--success)";
+                desc.innerText = "Safety systems report zero flagged contents in scans.";
+            }
+        }
+
+        // Loading spinner helper
+        function setLoading(type, isLoading) {
+            const spinner = document.getElementById(type + 'Spinner');
+            const btnText = spinner.previousElementSibling;
+            const btn = spinner.parentElement;
+            
+            if (isLoading) {
+                spinner.style.display = 'block';
+                btnText.style.display = 'none';
+                btn.disabled = true;
+                btn.style.opacity = '0.8';
+            } else {
+                spinner.style.display = 'none';
+                btnText.style.display = 'block';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        // SSE + Websocket Alerts listener
+        function initializeAlertsListener() {
+            const alertsFeed = document.getElementById('alertsFeed');
+            const placeholder = document.getElementById('emptyFeedPlaceholder');
+
+            // Establish Server-Sent Events stream
+            const evtSource = new EventSource('/alerts/');
+            
+            evtSource.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    
+                    // Remove empty placeholder on first message
+                    if (placeholder) {
+                        placeholder.style.display = 'none';
+                    }
+
+                    // Create alert card element
+                    const card = document.createElement('div');
+                    card.className = `alert-card ${data.type}`;
+                    
+                    const time = new Date().toLocaleTimeString();
+                    
+                    let icon = "🔔";
+                    if (data.type === 'threat') icon = "🚨";
+                    if (data.type === 'warning') icon = "⚠️";
+                    if (data.type === 'heartbeat') icon = "🛡️";
+
+                    card.innerHTML = `
+                        <div class="alert-meta">
+                            <span class="alert-badge">${data.type}</span>
+                            <span>${time}</span>
+                        </div>
+                        <div class="alert-content">${icon} ${data.message}</div>
+                    `;
+
+                    // Prepend to feed
+                    alertsFeed.insertBefore(card, alertsFeed.firstChild);
+
+                    // If threat is received, increment statistics and sound alert
+                    if (data.type === 'threat') {
+                        alertsCount++;
+                        document.getElementById('statsAlerts').innerText = alertsCount;
+                        playWarningBeep();
+                        // Trigger dynamic visual alert
+                        card.style.animation = "slide-in-alert 0.4s cubic-bezier(0.16, 1, 0.3, 1), pulse-red 1s 2 alternate";
+                    }
+
+                    // Limit feed items to 20
+                    if (alertsFeed.children.length > 20) {
+                        alertsFeed.removeChild(alertsFeed.lastChild);
+                    }
+
+                } catch (e) {
+                    console.error("Failed to parse SSE event data:", event.data, e);
+                }
+            };
+
+            evtSource.onerror = function(err) {
+                console.error("SSE connection error, attempting reconnect in 5s...", err);
+                // Keep connection open; standard EventSource automatically reconnects.
+            };
+        }
+
+        // Start SSE stream
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeAlertsListener();
+        });
+    </script>
+</body>
+</html>

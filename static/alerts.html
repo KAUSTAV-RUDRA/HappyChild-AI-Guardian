@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🔔 Live Alerts Console - HappyChild AI Guardian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #090d16, #0f172a, #1e1b4b);
+      --panel-bg: rgba(15, 23, 42, 0.65);
+      --panel-border: rgba(255, 255, 255, 0.06);
+      --accent-primary: #6366f1;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 1rem;
+    }
+
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #fff, #d1d5db);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--panel-border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 99px;
+    }
+
+    .status-indicator .dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--text-secondary);
+      border-radius: 50%;
+    }
+
+    .status-indicator.connected {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+      background: rgba(16, 185, 129, 0.05);
+    }
+    .status-indicator.connected .dot {
+      background-color: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    #alertsList {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .alert-item {
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-left: 4px solid var(--danger);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      animation: slide-in 0.3s ease-out forwards;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .alert-body {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    input[type="text"] {
+      flex-grow: 1;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-primary);
+    }
+
+    button {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h2>🔔 HappyChild Alert Console</h2>
+      <div id="statusBadge" class="status-indicator">
+        <span class="dot"></span>
+        <span id="statusText">CONNECTING...</span>
+      </div>
+    </div>
+
+    <div id="alertsList">
+      <div class="empty-state" id="emptyState">
+        No live logs stream connected. Wait for incoming alerts...
+      </div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="customAlertInput" placeholder="Send simulated alert to all connected sockets...">
+      <button onclick="sendCustomAlert()">Broadcast Alert</button>
+    </div>
+  </div>
+
+  <script>
+    const alertsList = document.getElementById('alertsList');
+    const emptyState = document.getElementById('emptyState');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const customAlertInput = document.getElementById('customAlertInput');
+
+    // Build absolute WebSocket URL dynamically based on location
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${window.location.host}/ws/alerts/`;
+    
+    let socket;
+    
+    function connectWS() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        statusBadge.className = "status-indicator connected";
+        statusText.innerText = "CONNECTED";
+        console.log('WebSocket connection opened successfully ✅');
+      };
+
+      socket.onmessage = (event) => {
+        if (emptyState) {
+          emptyState.style.display = 'none';
+        }
+
+        const alertBox = document.createElement('div');
+        alertBox.className = 'alert-item';
+        
+        const timestamp = new Date().toLocaleTimeString();
+
+        alertBox.innerHTML = `
+          <div class="alert-header">
+            <span>WEBSOCKET ALARM</span>
+            <span>${timestamp}</span>
+          </div>
+          <div class="alert-body">${event.data}</div>
+        `;
+        
+        alertsList.prepend(alertBox);
+      };
+
+      socket.onclose = (event) => {
+        statusBadge.className = "status-indicator";
+        statusText.innerText = "DISCONNECTED";
+        console.log('WebSocket connection closed ❌. Reconnecting in 5s...');
+        setTimeout(connectWS, 5000);
+      };
+
+      socket.onerror = (err) => {
+        console.error('WebSocket connection encountered an error: ', err);
+      };
+    }
+
+    function sendCustomAlert() {
+      const msg = customAlertInput.value.trim();
+      if (!msg) return;
+      
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(msg);
+        customAlertInput.value = '';
+      } else {
+        alert("Cannot send. WebSocket is not currently connected.");
+      }
+    }
+
+    // Initialize connection
+    connectWS();
+  </script>
+</body>
+</html>
