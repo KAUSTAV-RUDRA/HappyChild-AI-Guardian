@@ -12,5 +12,5 @@ This project streams live alerts using **Server-Sent Events (SSE)** and demonstr
 ## 🚀 Installation
 1. Clone this repo:
    ```bash
-   git clone https://github.com/buddarrajulalit/HappyChild-AI-Guardian.git
+   git clone https://github.com/KAUSTAV-RUDRA/HappyChild-AI-Guardian.git
    cd HappyChild-AI-Guardian
